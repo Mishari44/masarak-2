@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>مسارك الغذائي</title>
+<style>
+/* ==========================================================================
+   1) المتغيرات العامة (Design Tokens)
+   ========================================================================== */
+:root{
+  --bg:#F4FAF8;
+  --bg-grad: radial-gradient(1200px 600px at 100% -10%, #E4F5EC 0%, transparent 60%), radial-gradient(1000px 500px at -10% 110%, #EAF7F1 0%, transparent 55%);
+  --surface: rgba(255,255,255,0.62);
+  --surface-solid:#FFFFFF;
+  --surface-strong: rgba(255,255,255,0.85);
+  --border: rgba(15,42,34,0.08);
+  --emerald:#0FA774;
+  --emerald-2:#0B8A61;
+  --emerald-soft:#DFF5EB;
+  --mint:#EAF8F2;
+  --lime:#8FE3B0;
+  --gray:#7C8D88;
+  --gray-light:#EEF3F1;
+  --text:#0E241C;
+  --text-soft:#5E7871;
+  --danger:#E2604E;
+  --amber:#E2A93D;
+  --radius-lg:26px;
+  --radius-md:18px;
+  --radius-sm:12px;
+  --shadow-sm: 0 2px 10px rgba(14,36,28,.06);
+  --shadow-md: 0 10px 30px rgba(14,36,28,.10);
+  --shadow-lg: 0 20px 50px rgba(14,36,28,.14);
+  --font-display:'Cairo','Segoe UI',Tahoma,sans-serif;
+  --font-body:'Tajawal','Segoe UI',Tahoma,sans-serif;
+  --dur-fast:.18s;
+  --dur-mid:.32s;
+  --dur-slow:.55s;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --sidebar-w: 268px;
+}
+[data-theme="dark"]{
+  --bg:#0A1613;
+  --bg-grad: radial-gradient(1200px 600px at 100% -10%, #11251E 0%, transparent 60%), radial-gradient(1000px 500px at -10% 110%, #0E1F19 0%, transparent 55%);
+  --surface: rgba(20,34,29,0.55);
+  --surface-solid:#122019;
+  --surface-strong: rgba(18,32,25,0.9);
+  --border: rgba(255,255,255,0.08);
+  --emerald:#22C98C;
+  --emerald-2:#1AAE78;
+  --emerald-soft:#123527;
+  --mint:#0F231C;
+  --gray:#8FA69E;
+  --gray-light:#152621;
+  --text:#EAF6F1;
+  --text-soft:#9DB6AD;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.25);
+  --shadow-md: 0 10px 30px rgba(0,0,0,.35);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg) var(--bg-grad);
+  color:var(--text);
+  min-height:100vh;
+  transition: background var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease);
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:700;}
+button{font-family:inherit; cursor:pointer;}
+::selection{background:var(--emerald); color:#fff;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--gray); border-radius:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ==========================================================================
+   2) الهيكل العام (Layout)
+   ========================================================================== */
+.app{display:flex; min-height:100vh;}
+
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--surface-strong);
+  backdrop-filter:blur(18px);
+  border-left:1px solid var(--border);
+  padding:22px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+  z-index:40;
+  transition: transform var(--dur-mid) var(--ease);
+}
+.brand{
+  display:flex; align-items:center; gap:12px;
+  padding:8px 10px 22px 10px;
+}
+.brand-mark{
+  width:42px; height:42px; border-radius:14px;
+  background:linear-gradient(135deg, var(--emerald), var(--lime));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-family:var(--font-display); font-weight:800; font-size:18px;
+  box-shadow:var(--shadow-sm);
+}
+.brand-text b{display:block; font-size:16px;}
+.brand-text span{display:block; font-size:11.5px; color:var(--text-soft);}
+
+.nav-item{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  color:var(--text-soft);
+  font-weight:600; font-size:14.5px;
+  background:transparent;
+  border:none;
+  text-align:right;
+  width:100%;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  position:relative;
+  overflow:hidden;
+}
+.nav-item .ic{font-size:18px; width:22px; text-align:center;}
+.nav-item:hover{background:var(--gray-light); color:var(--text); transform:translateX(-2px);}
+.nav-item.active{background:var(--emerald); color:#fff; box-shadow:var(--shadow-sm);}
+.nav-item.active .ic{filter:none;}
+.sidebar-foot{margin-top:auto; padding:14px 10px 4px; font-size:11px; color:var(--text-soft); text-align:center;}
+
+.menu-toggle{
+  display:none; position:fixed; top:16px; left:16px; z-index:60;
+  width:46px; height:46px; border-radius:14px; border:none;
+  background:var(--surface-strong); backdrop-filter:blur(14px);
+  box-shadow:var(--shadow-md); font-size:20px; color:var(--text);
+}
+.sidebar-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:39;}
+
+.main{flex:1; min-width:0; padding:26px 30px 80px;}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:22px; gap:14px; flex-wrap:wrap;
+}
+.topbar h1{font-size:22px;}
+.topbar p{color:var(--text-soft); font-size:13px; margin-top:2px;}
+.top-actions{display:flex; gap:10px; align-items:center;}
+.theme-btn{
+  width:44px; height:44px; border-radius:14px; border:1px solid var(--border);
+  background:var(--surface-solid); font-size:18px; box-shadow:var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.theme-btn:hover{transform:rotate(20deg) scale(1.05);}
+
+.page{display:none; animation: fadeSlideIn var(--dur-slow) var(--ease);}
+.page.active{display:block;}
+@keyframes fadeSlideIn{
+  from{opacity:0; transform:translateY(14px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* ==========================================================================
+   3) عناصر مشتركة
+   ========================================================================== */
+.glass{
+  background:var(--surface);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+.section-title{
+  display:flex; align-items:center; gap:10px;
+  font-size:16.5px; margin:26px 0 14px;
+}
+.section-title .dot{width:8px; height:8px; border-radius:50%; background:var(--emerald);}
+
+.btn{
+  position:relative; overflow:hidden;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 20px; border-radius:14px; border:none;
+  font-weight:700; font-size:13.5px;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:linear-gradient(135deg, var(--emerald), var(--emerald-2)); color:#fff; box-shadow:0 8px 20px rgba(15,167,116,.28);}
+.btn-primary:hover{filter:brightness(1.06); transform:translateY(-2px);}
+.btn-ghost{background:var(--gray-light); color:var(--text);}
+.btn-ghost:hover{background:var(--emerald-soft); color:var(--emerald-2);}
+.btn-danger{background:rgba(226,96,78,.12); color:var(--danger);}
+.btn-danger:hover{background:var(--danger); color:#fff;}
+.btn-sm{padding:8px 14px; font-size:12.5px; border-radius:11px;}
+
+.ripple{position:absolute; border-radius:50%; background:rgba(255,255,255,.55); transform:scale(0); animation:rippleAnim .6s var(--ease);}
+@keyframes rippleAnim{ to{ transform:scale(3); opacity:0; } }
+
+.grid{display:grid; gap:16px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.grid-7{grid-template-columns:repeat(auto-fill, minmax(230px,1fr));}
+
+.stat-tile{padding:16px; border-radius:var(--radius-md);}
+.stat-tile .lbl{font-size:12px; color:var(--text-soft); margin-bottom:6px;}
+.stat-tile .val{font-size:20px; font-weight:800; font-family:var(--font-display);}
+.stat-tile .val small{font-size:12px; font-weight:600; color:var(--text-soft);}
+
+.card-anim{transition: transform var(--dur-mid) var(--ease), box-shadow var(--dur-mid) var(--ease);}
+.card-anim:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg);}
+
+/* ==========================================================================
+   4) الصفحة الرئيسية
+   ========================================================================== */
+.hero-card{
+  padding:26px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg, var(--emerald) 0%, var(--emerald-2) 55%, #0A7350 100%);
+  color:#fff; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);
+}
+.hero-card::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(400px 250px at 90% -10%, rgba(255,255,255,.25), transparent 60%);
+}
+.hero-top{display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:1; flex-wrap:wrap; gap:20px;}
+.hero-greet span{opacity:.85; font-size:13px;}
+.hero-greet h2{font-size:22px; margin-top:4px;}
+.hero-metrics{display:flex; gap:26px; margin-top:22px; flex-wrap:wrap; position:relative; z-index:1;}
+.hero-metric b{display:block; font-size:24px; font-family:var(--font-display);}
+.hero-metric span{font-size:12px; opacity:.85;}
+
+.ring-wrap{display:flex; flex-direction:column; align-items:center; gap:8px;}
+.ring-wrap .ring-val{font-size:26px; font-weight:800;}
+.ring-wrap .ring-lbl{font-size:11.5px; opacity:.9;}
+
+.home-grid{margin-top:20px;}
+.mini-stat{padding:18px; display:flex; flex-direction:column; gap:6px;}
+.mini-stat .ic{width:38px; height:38px; border-radius:11px; background:var(--emerald-soft); color:var(--emerald-2); display:flex; align-items:center; justify-content:center; font-size:17px;}
+
+/* ==========================================================================
+   5) بطاقات الوجبات
+   ========================================================================== */
+.day-card{padding:18px; display:flex; flex-direction:column; gap:12px;}
+.day-card .day-head{display:flex; justify-content:space-between; align-items:center;}
+.day-tag{font-size:11.5px; font-weight:800; color:var(--emerald-2); background:var(--emerald-soft); padding:4px 10px; border-radius:20px;}
+.food-list{display:flex; flex-direction:column; gap:8px;}
+.food-item{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:9px 12px; border-radius:12px; background:var(--gray-light);
+  font-size:13px; border:none; width:100%; text-align:right; color:var(--text);
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.food-item:hover{background:var(--emerald-soft); transform:translateX(-3px);}
+.food-item .swap-ic{opacity:.5; font-size:13px;}
+.macro-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;}
+.macro-chip{flex:1; min-width:64px; text-align:center; padding:8px 4px; border-radius:10px; background:var(--mint);}
+.macro-chip b{display:block; font-size:14px; font-family:var(--font-display);}
+.macro-chip span{font-size:10px; color:var(--text-soft);}
+
+/* ==========================================================================
+   6) نافذة منبثقة
+   ========================================================================== */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(6,20,15,.45); backdrop-filter:blur(3px);
+  display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  opacity:0; transition:opacity var(--dur-mid) var(--ease);
+}
+.modal-overlay.show{display:flex; opacity:1;}
+.modal-box{
+  width:100%; max-width:420px; max-height:80vh; overflow-y:auto;
+  padding:24px; border-radius:var(--radius-lg);
+  background:var(--surface-solid); box-shadow:var(--shadow-lg);
+  transform:scale(.9) translateY(10px); transition: transform var(--dur-mid) var(--ease);
+}
+.modal-overlay.show .modal-box{transform:scale(1) translateY(0);}
+.modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.modal-close{width:32px; height:32px; border-radius:10px; border:none; background:var(--gray-light); font-size:15px;}
+.sub-row{display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; background:var(--gray-light); margin-bottom:8px; font-size:13.5px;}
+.sub-row b{color:var(--emerald-2);}
+
+/* ==========================================================================
+   7) قائمة المشتريات
+   ========================================================================== */
+.shop-section{margin-bottom:18px; padding:16px;}
+.shop-section h4{font-size:14px; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.shop-row{display:flex; align-items:center; gap:10px; padding:9px 6px; border-radius:10px; transition:background var(--dur-fast);}
+.shop-row:hover{background:var(--gray-light);}
+.chk{
+  width:22px; height:22px; border-radius:7px; border:2px solid var(--gray);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:all var(--dur-fast) var(--ease); font-size:13px; color:#fff;
+}
+.chk.on{background:var(--emerald); border-color:var(--emerald); transform:scale(1.05);}
+.shop-row span{transition:color var(--dur-fast), opacity var(--dur-fast);}
+.shop-row.done span{color:var(--text-soft); text-decoration:line-through; opacity:.6;}
+
+/* ==========================================================================
+   8) الماء
+   ========================================================================== */
+.water-wrap{display:flex; flex-direction:column; align-items:center; gap:22px; padding:30px;}
+.cups{display:flex; gap:12px; flex-wrap:wrap; justify-content:center;}
+.cup{width:56px; height:66px; border:none; background:none; position:relative; cursor:pointer;}
+.cup svg{width:100%; height:100%;}
+.cup .fill{transition: transform var(--dur-mid) var(--ease); transform-origin:bottom;}
+.water-count{font-size:34px; font-family:var(--font-display); font-weight:800; color:var(--emerald-2);}
+
+/* ==========================================================================
+   9) النشاط
+   ========================================================================== */
+.activity-card{padding:20px; display:flex; flex-direction:column; gap:12px;}
+.activity-card .ic-row{display:flex; align-items:center; gap:10px;}
+.activity-card .ic-big{width:44px; height:44px; border-radius:13px; background:var(--emerald-soft); color:var(--emerald-2); display:flex; align-items:center; justify-content:center; font-size:20px;}
+.stepper{display:flex; align-items:center; gap:10px;}
+.stepper button{width:36px; height:36px; border-radius:10px; border:none; background:var(--gray-light); font-size:17px; font-weight:800;}
+.stepper button:hover{background:var(--emerald); color:#fff;}
+.stepper input{width:80px; text-align:center; border:1px solid var(--border); border-radius:10px; padding:7px; font-size:14px; background:var(--surface-solid); color:var(--text);}
+
+/* ==========================================================================
+   10) الوزن
+   ========================================================================== */
+.chart-box{padding:20px;}
+.chart-svg{width:100%; height:220px;}
+.weight-form{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+.weight-form input{flex:1; min-width:120px; padding:11px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface-solid); color:var(--text); font-size:14px;}
+
+/* ==========================================================================
+   11) التقويم
+   ========================================================================== */
+.cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.cal-dow{text-align:center; font-size:11px; color:var(--text-soft); padding:4px 0;}
+.cal-day{
+  aspect-ratio:1; border-radius:11px; border:none; background:var(--gray-light);
+  display:flex; align-items:center; justify-content:center; font-size:13px; position:relative;
+  transition: all var(--dur-fast) var(--ease);
+}
+.cal-day:hover{background:var(--emerald-soft);}
+.cal-day.done{background:var(--emerald); color:#fff; font-weight:800;}
+.cal-day.empty{background:transparent; pointer-events:none;}
+
+/* ==========================================================================
+   12) الإعدادات
+   ========================================================================== */
+.settings-row{display:flex; align-items:center; justify-content:space-between; padding:16px; border-radius:var(--radius-md); margin-bottom:12px;}
+.settings-row .lbl b{display:block; font-size:14px;}
+.settings-row .lbl span{font-size:12px; color:var(--text-soft);}
+.switch{width:50px; height:28px; border-radius:20px; background:var(--gray-light); border:none; position:relative; transition:background var(--dur-fast);}
+.switch::after{content:""; position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:var(--shadow-sm); transition:transform var(--dur-fast) var(--ease);}
+.switch.on{background:var(--emerald);}
+.switch.on::after{transform:translateX(-22px);}
+.color-dots{display:flex; gap:10px;}
+.color-dot{width:30px; height:30px; border-radius:50%; border:3px solid transparent; transition:all var(--dur-fast);}
+.color-dot.active{border-color:var(--text); transform:scale(1.1);}
+
+/* ==========================================================================
+   13) عناصر مساعدة عامة
+   ========================================================================== */
+.progress-bar{height:10px; border-radius:20px; background:var(--gray-light); overflow:hidden;}
+.progress-bar > i{display:block; height:100%; background:linear-gradient(90deg, var(--emerald), var(--lime)); border-radius:20px; transition:width 1s var(--ease); width:0;}
+
+.toast{
+  position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--text); color:var(--bg); padding:12px 22px; border-radius:14px;
+  font-size:13.5px; font-weight:700; box-shadow:var(--shadow-lg); opacity:0; pointer-events:none;
+  transition: all var(--dur-mid) var(--ease); z-index:200;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+.empty-hint{text-align:center; padding:30px; color:var(--text-soft); font-size:13px;}
+
+/* ==========================================================================
+   14) التجاوب
+   ========================================================================== */
+@media (max-width: 980px){
+  .grid-3{grid-template-columns:repeat(2,1fr);}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width: 760px){
+  .menu-toggle{display:flex; align-items:center; justify-content:center;}
+  .sidebar{position:fixed; right:0; top:0; transform:translateX(100%); box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:translateX(0);}
+  .main{padding:80px 16px 70px;}
+  .grid-2, .grid-3, .grid-4{grid-template-columns:1fr 1fr;}
+  .hero-metrics{gap:16px;}
+}
+@media (max-width: 460px){
+  .grid-2, .grid-3, .grid-4{grid-template-columns:1fr 1fr;}
+  .hero-metrics{justify-content:space-between;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important; transition-duration:.001s !important;}
+}
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">☰</button>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">مس</div>
+      <div class="brand-text">
+        <b>مسارك الغذائي</b>
+        <span>خطتك الأسبوعية الذكية</span>
+      </div>
+    </div>
+    <nav id="navList">
+      <button class="nav-item active" data-page="home"><span class="ic">🏠</span> الرئيسية</button>
+      <button class="nav-item" data-page="breakfast"><span class="ic">🍳</span> الإفطار</button>
+      <button class="nav-item" data-page="snacks"><span class="ic">🍎</span> السناك</button>
+      <button class="nav-item" data-page="lunch"><span class="ic">🍗</span> الغداء</button>
+      <button class="nav-item" data-page="dinner"><span class="ic">🥗</span> العشاء</button>
+      <button class="nav-item" data-page="alternatives"><span class="ic">🔄</span> البدائل</button>
+      <button class="nav-item" data-page="shopping"><span class="ic">🛒</span> المشتريات</button>
+      <button class="nav-item" data-page="water"><span class="ic">💧</span> الماء</button>
+      <button class="nav-item" data-page="activity"><span class="ic">🚶‍♀️</span> النشاط</button>
+      <button class="nav-item" data-page="weight"><span class="ic">⚖️</span> الوزن</button>
+      <button class="nav-item" data-page="calendar"><span class="ic">📅</span> التقويم</button>
+      <button class="nav-item" data-page="settings"><span class="ic">⚙️</span> الإعدادات</button>
+    </nav>
+    <div class="sidebar-foot">تُحفظ بياناتك محليًا على جهازك فقط</div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===================== الرئيسية ===================== -->
+    <section class="page active" id="page-home">
+      <div class="topbar">
+        <div>
+          <h1 id="homeGreeting">أهلًا بكِ 👋</h1>
+          <p>هذه لمحة سريعة عن رحلتك اليوم</p>
+        </div>
+        <div class="top-actions">
+          <button class="theme-btn" onclick="toggleTheme()" id="themeBtnTop">🌙</button>
+        </div>
+      </div>
+
+      <div class="hero-card card-anim">
+        <div class="hero-top">
+          <div class="hero-greet">
+            <span>الوزن الحالي</span>
+            <h2 id="heroCurrentWeight">90 كجم</h2>
+            <div class="hero-metrics">
+              <div class="hero-metric"><b id="metricGoal">86</b><span>الهدف (كجم)</span></div>
+              <div class="hero-metric"><b id="metricCalories">1600</b><span>السعرات اليومية</span></div>
+              <div class="hero-metric"><b id="metricAge">31</b><span>العمر</span></div>
+              <div class="hero-metric"><b id="metricHeight">167</b><span>الطول (سم)</span></div>
+              <div class="hero-metric"><b id="metricBMI">32.3</b><span>مؤشر كتلة الجسم</span></div>
+            </div>
+          </div>
+          <div class="ring-wrap">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/>
+              <circle id="progressRing" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s var(--ease);"/>
+            </svg>
+            <div class="ring-val" id="ringPercent">0%</div>
+            <div class="ring-lbl">نسبة الإنجاز نحو الهدف</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title"><span class="dot"></span> لمحة اليوم</div>
+      <div class="grid grid-4 home-grid">
+        <div class="glass card-anim mini-stat">
+          <div class="ic">💧</div>
+          <div class="stat-tile" style="padding:0;">
+            <div class="lbl">الماء</div>
+            <div class="val" id="homeWater">0 <small>/ 8 أكواب</small></div>
+          </div>
+        </div>
+        <div class="glass card-anim mini-stat">
+          <div class="ic">🚶‍♀️</div>
+          <div class="stat-tile" style="padding:0;">
+            <div class="lbl">سعرات محروقة</div>
+            <div class="val" id="homeBurned">0 <small>سعرة</small></div>
+          </div>
+        </div>
+        <div class="glass card-anim mini-stat">
+          <div class="ic">⚖️</div>
+          <div class="stat-tile" style="padding:0;">
+            <div class="lbl">المتبقي للهدف</div>
+            <div class="val" id="homeRemaining">4 <small>كجم</small></div>
+          </div>
+        </div>
+        <div class="glass card-anim mini-stat">
+          <div class="ic">✅</div>
+          <div class="stat-tile" style="padding:0;">
+            <div class="lbl">أيام الالتزام هذا الشهر</div>
+            <div class="val" id="homeStreak">0 <small>يوم</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== الإفطار / السناك / الغداء / العشاء ===================== -->
+    <section class="page" id="page-breakfast">
+      <div class="topbar"><div><h1>🍳 الإفطار</h1><p>خطة إفطار متوازنة لسبعة أيام</p></div></div>
+      <div class="grid grid-7" id="breakfastGrid"></div>
+    </section>
+
+    <section class="page" id="page-snacks">
+      <div class="topbar"><div><h1>🍎 السناك</h1><p>وجبة خفيفة صحية بين الوجبات</p></div></div>
+      <div class="grid grid-7" id="snacksGrid"></div>
+    </section>
+
+    <section class="page" id="page-lunch">
+      <div class="topbar"><div><h1>🍗 الغداء</h1><p>وجبة الغداء الأساسية</p></div></div>
+      <div class="grid grid-7" id="lunchGrid"></div>
+    </section>
+
+    <section class="page" id="page-dinner">
+      <div class="topbar"><div><h1>🥗 العشاء</h1><p>عشاء خفيف قبل النوم</p></div></div>
+      <div class="grid grid-7" id="dinnerGrid"></div>
+    </section>
+
+    <!-- ===================== البدائل ===================== -->
+    <section class="page" id="page-alternatives">
+      <div class="topbar"><div><h1>🔄 البدائل الغذائية</h1><p>اضغطي على أي فئة لمعرفة البدائل المتكافئة</p></div></div>
+      <div class="grid grid-3" id="altGrid"></div>
+    </section>
+
+    <!-- ===================== المشتريات ===================== -->
+    <section class="page" id="page-shopping">
+      <div class="topbar">
+        <div><h1>🛒 قائمة المشتريات</h1><p>علّمي العناصر فور شرائها</p></div>
+        <button class="btn btn-ghost btn-sm" onclick="resetShopping()">تصفية العلامات ↺</button>
+      </div>
+      <div id="shoppingList"></div>
+    </section>
+
+    <!-- ===================== الماء ===================== -->
+    <section class="page" id="page-water">
+      <div class="topbar"><div><h1>💧 متابعة الماء</h1><p>هدفكِ اليومي 8 أكواب</p></div></div>
+      <div class="glass water-wrap">
+        <div class="cups" id="cupsWrap"></div>
+        <div class="water-count"><span id="waterVal">0</span> / 8</div>
+        <div style="width:100%; max-width:320px;">
+          <div class="progress-bar"><i id="waterBar"></i></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="resetWater()">إعادة ضبط اليوم</button>
+      </div>
+    </section>
+
+    <!-- ===================== النشاط ===================== -->
+    <section class="page" id="page-activity">
+      <div class="topbar"><div><h1>🚶‍♀️ النشاط اليومي</h1><p>سجّلي حركتكِ اليومية وتابعي السعرات المحروقة</p></div></div>
+      <div class="grid grid-3">
+        <div class="glass card-anim activity-card">
+          <div class="ic-row"><div class="ic-big">🚶‍♀️</div><div><b>خطوات المشي</b></div></div>
+          <div class="stepper">
+            <button onclick="changeActivity('steps',-500)">−</button>
+            <input type="number" id="stepsInput" value="0" oninput="setActivity('steps',this.value)">
+            <button onclick="changeActivity('steps',500)">+</button>
+          </div>
+        </div>
+        <div class="glass card-anim activity-card">
+          <div class="ic-row"><div class="ic-big">🏃‍♀️</div><div><b>السير الكهربائي (دقيقة)</b></div></div>
+          <div class="stepper">
+            <button onclick="changeActivity('treadmill',-5)">−</button>
+            <input type="number" id="treadmillInput" value="0" oninput="setActivity('treadmill',this.value)">
+            <button onclick="changeActivity('treadmill',5)">+</button>
+          </div>
+        </div>
+        <div class="glass card-anim activity-card">
+          <div class="ic-row"><div class="ic-big">🚴‍♀️</div><div><b>الإليبتيكال (دقيقة)</b></div></div>
+          <div class="stepper">
+            <button onclick="changeActivity('elliptical',-5)">−</button>
+            <input type="number" id="ellipticalInput" value="0" oninput="setActivity('elliptical',this.value)">
+            <button onclick="changeActivity('elliptical',5)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-title"><span class="dot"></span> الإجمالي</div>
+      <div class="glass card-anim" style="padding:22px; text-align:center;">
+        <div style="font-size:13px; color:var(--text-soft);">السعرات المحروقة اليوم</div>
+        <div style="font-size:34px; font-family:var(--font-display); font-weight:800; color:var(--emerald-2);" id="burnedTotal">0 سعرة</div>
+      </div>
+    </section>
+
+    <!-- ===================== الوزن ===================== -->
+    <section class="page" id="page-weight">
+      <div class="topbar"><div><h1>⚖️ متابعة الوزن</h1><p>سجّلي وزنكِ أسبوعيًا لمتابعة تقدمكِ</p></div></div>
+      <div class="glass chart-box card-anim">
+        <svg class="chart-svg" id="weightChart" viewBox="0 0 600 220" preserveAspectRatio="none"></svg>
+        <div class="weight-form">
+          <input type="number" id="newWeightInput" step="0.1" placeholder="أدخلي وزنكِ الحالي (كجم)">
+          <button class="btn btn-primary" onclick="addWeightEntry()">حفظ الوزن</button>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px;">
+        <div class="glass card-anim stat-tile"><div class="lbl">إجمالي النزول</div><div class="val" id="wLost">0 <small>كجم</small></div></div>
+        <div class="glass card-anim stat-tile"><div class="lbl">المتبقي للهدف</div><div class="val" id="wRemaining">4 <small>كجم</small></div></div>
+        <div class="glass card-anim stat-tile"><div class="lbl">المتوسط الأسبوعي</div><div class="val" id="wAvg">0 <small>كجم/أسبوع</small></div></div>
+      </div>
+    </section>
+
+    <!-- ===================== التقويم ===================== -->
+    <section class="page" id="page-calendar">
+      <div class="topbar"><div><h1>📅 تقويم الالتزام</h1><p>سجّلي التزامكِ اليومي بالخطة</p></div></div>
+      <div class="glass card-anim" style="padding:20px;">
+        <div class="cal-head">
+          <button class="btn btn-ghost btn-sm" onclick="shiftMonth(-1)">التالي ◀</button>
+          <b id="calTitle">-</b>
+          <button class="btn btn-ghost btn-sm" onclick="shiftMonth(1)">▶ السابق</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== الإعدادات ===================== -->
+    <section class="page" id="page-settings">
+      <div class="topbar"><div><h1>⚙️ الإعدادات</h1><p>خصّصي التطبيق كما يناسبكِ</p></div></div>
+
+      <div class="glass settings-row card-anim">
+        <div class="lbl"><b>الوضع الليلي</b><span>تبديل بين الوضع الفاتح والداكن</span></div>
+        <button class="switch" id="darkSwitch" onclick="toggleTheme()"></button>
+      </div>
+
+      <div class="glass settings-row card-anim">
+        <div class="lbl"><b>لون التطبيق</b><span>اختاري اللون المفضل لديكِ</span></div>
+        <div class="color-dots" id="colorDots"></div>
+      </div>
+
+      <div class="glass settings-row card-anim">
+        <div class="lbl"><b>تصدير البيانات</b><span>احفظي نسخة من بياناتكِ بصيغة JSON</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="exportData()">تصدير ⬇</button>
+      </div>
+
+      <div class="glass settings-row card-anim">
+        <div class="lbl"><b>استيراد البيانات</b><span>استرجعي بياناتكِ من ملف JSON</span></div>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+          استيراد ⬆
+          <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+        </label>
+      </div>
+
+      <div class="glass settings-row card-anim">
+        <div class="lbl"><b>إعادة ضبط البيانات</b><span>حذف كل البيانات المحفوظة والبدء من جديد</span></div>
+        <button class="btn btn-danger btn-sm" onclick="confirmReset()">إعادة ضبط 🗑</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== نافذة البدائل ===================== -->
+<div class="modal-overlay" id="subModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="subModalTitle">البدائل</h3>
+      <button class="modal-close" onclick="closeModal('subModal')">✕</button>
+    </div>
+    <div id="subModalBody"></div>
+  </div>
+</div>
+
+<!-- ===================== نافذة تأكيد إعادة الضبط ===================== -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>تأكيد إعادة الضبط</h3><button class="modal-close" onclick="closeModal('resetModal')">✕</button></div>
+    <p style="font-size:13.5px; color:var(--text-soft); margin-bottom:18px; line-height:1.8;">سيتم حذف جميع بياناتكِ المحفوظة (الوزن، الماء، النشاط، المشتريات، التقويم) نهائيًا. هل تريدين المتابعة؟</p>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-danger" style="flex:1;" onclick="doReset()">نعم، احذفي البيانات</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal('resetModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1) بيانات المستخدم والخطة الغذائية
+   ========================================================================== */
+const PROFILE = { age:31, height:167, weightStart:90, weightGoal:86, calories:1600, bmi:32.3 };
+
+// كل عنصر غذائي: {name, cat} حيث cat تحدد فئة البدائل (protein/carb/fruit/fat/drink)
+const BREAKFAST = [
+  { items:[{n:'2 بيضة',c:'protein'},{n:'2 توست أسمر',c:'carb'},{n:'خيار',c:'veg'},{n:'طماطم',c:'veg'},{n:'قهوة أو شاي بدون سكر',c:'drink'}], cal:380, p:22, carb:35, f:16 },
+  { items:[{n:'80 جم شوفان',c:'carb'},{n:'250 مل حليب قليل الدسم',c:'drink'}], cal:360, p:16, carb:55, f:8 },
+  { items:[{n:'2 بيضة',c:'protein'},{n:'رغيف خبز بر',c:'carb'}], cal:350, p:18, carb:30, f:15 },
+  { items:[{n:'150 جم فول',c:'protein'},{n:'رغيف خبز بر',c:'carb'}], cal:380, p:17, carb:55, f:8 },
+  { items:[{n:'3 بيضات',c:'protein'},{n:'2 توست',c:'carb'}], cal:420, p:24, carb:30, f:22 },
+  { items:[{n:'80 جم شوفان',c:'carb'},{n:'حليب قليل الدسم',c:'drink'}], cal:360, p:16, carb:55, f:8 },
+  { items:[{n:'2 بيضة',c:'protein'},{n:'2 توست',c:'carb'}], cal:380, p:20, carb:32, f:17 },
+];
+const SNACKS = [
+  { items:[{n:'تفاحة',c:'fruit'}], cal:95, p:0.5, carb:25, f:0.3 },
+  { items:[{n:'برتقالة',c:'fruit'}], cal:62, p:1.2, carb:15, f:0.2 },
+  { items:[{n:'خيار + جزر',c:'veg'}], cal:45, p:1, carb:10, f:0.2 },
+  { items:[{n:'زبادي قليل الدسم',c:'protein'}], cal:100, p:9, carb:12, f:2 },
+  { items:[{n:'15 حبة لوز',c:'fat'}], cal:105, p:4, carb:4, f:9 },
+  { items:[{n:'موزة صغيرة',c:'fruit'}], cal:90, p:1, carb:23, f:0.3 },
+  { items:[{n:'15 حبة فول سوداني',c:'fat'}], cal:90, p:4, carb:3, f:7.7 },
+];
+const LUNCH = [
+  { items:[{n:'200 جم صدر دجاج',c:'protein'},{n:'150 جم رز',c:'carb'},{n:'سلطة',c:'veg'},{n:'علبة كولا زيرو',c:'drink'}], cal:520, p:45, carb:55, f:10 },
+  { items:[{n:'200 جم لحم قليل الدهن',c:'protein'},{n:'250 جم بطاطس',c:'carb'},{n:'سلطة',c:'veg'},{n:'كولا زيرو',c:'drink'}], cal:560, p:42, carb:60, f:15 },
+  { items:[{n:'200 جم دجاج',c:'protein'},{n:'150 جم رز',c:'carb'},{n:'سلطة',c:'veg'}], cal:500, p:44, carb:52, f:9 },
+  { items:[{n:'200 جم سمك',c:'protein'},{n:'200 جم بطاطس',c:'carb'},{n:'سلطة',c:'veg'}], cal:480, p:40, carb:45, f:12 },
+  { items:[{n:'200 جم دجاج',c:'protein'},{n:'150 جم رز',c:'carb'},{n:'سلطة',c:'veg'}], cal:500, p:44, carb:52, f:9 },
+  { items:[{n:'200 جم لحم',c:'protein'},{n:'150 جم رز',c:'carb'},{n:'سلطة',c:'veg'}], cal:540, p:42, carb:52, f:16 },
+  { items:[{n:'200 جم دجاج',c:'protein'},{n:'250 جم بطاطس',c:'carb'},{n:'سلطة',c:'veg'}], cal:520, p:42, carb:58, f:10 },
+];
+const DINNER = [
+  { items:[{n:'علبة تونة',c:'protein'},{n:'رغيف بر',c:'carb'},{n:'سلطة',c:'veg'}], cal:300, p:28, carb:30, f:6 },
+  { items:[{n:'3 بيضات',c:'protein'},{n:'خيار',c:'veg'}], cal:270, p:19, carb:4, f:20 },
+  { items:[{n:'150 جم جبن قريش',c:'protein'},{n:'خيار',c:'veg'}], cal:200, p:24, carb:6, f:8 },
+  { items:[{n:'علبة تونة',c:'protein'},{n:'سلطة',c:'veg'}], cal:220, p:28, carb:6, f:8 },
+  { items:[{n:'زبادي يوناني',c:'protein'},{n:'خيار',c:'veg'}], cal:180, p:17, carb:10, f:6 },
+  { items:[{n:'2 بيضة',c:'protein'},{n:'سلطة',c:'veg'}], cal:200, p:14, carb:6, f:13 },
+  { items:[{n:'علبة تونة',c:'protein'},{n:'سلطة',c:'veg'}], cal:220, p:28, carb:6, f:8 },
+];
+
+const ALTERNATIVES = {
+  protein: { title:'بدائل البروتين', items:['200 جم صدر دجاج','170 جم لحم قليل الدهن','200 جم سمك','2 علبة تونة','4 بيضات'] },
+  carb: { title:'بدائل الكاربوهيدرات', items:['150 جم رز','250 جم بطاطس','رغيف خبز بر','80 جم شوفان'] },
+  fruit: { title:'بدائل الفاكهة', items:['تفاحة','برتقالة','كمثرى','كوب فراولة'] },
+  fat: { title:'بدائل الدهون الصحية', items:['15 حبة لوز','15 حبة فول سوداني','ملعقة زيت زيتون'] },
+  drink: { title:'المشروبات المسموحة', items:['ماء','قهوة بدون سكر','شاي بدون سكر','كولا زيرو','بيبسي دايت'] },
+  veg: { title:'الخضروات الحرة', items:['خيار','طماطم','خس وجرجير','جزر','فلفل ألوان'] },
+};
+const ALT_ICONS = { protein:'🍗', carb:'🍚', fruit:'🍎', fat:'🥜', drink:'🥤', veg:'🥒' };
+
+const SHOPPING = {
+  'البروتين 🍗': ['صدر دجاج','لحم قليل الدهن','سمك','بيض','تونة (علب)','جبن قريش','زبادي يوناني','زبادي قليل الدسم'],
+  'الخضار 🥦': ['خيار','طماطم','خس وجرجير','جزر','فلفل ألوان','بصل','ثوم'],
+  'الفاكهة 🍇': ['تفاح','برتقال','موز','كمثرى','فراولة'],
+  'الحبوب والكارب 🌾': ['شوفان','رز بني','خبز بر','بطاطس','فول'],
+  'المشروبات 🥤': ['ماء','قهوة','شاي','كولا زيرو','بيبسي دايت','حليب قليل الدسم'],
+};
+
+const DOW = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAY_LABELS = ['اليوم الأول','اليوم الثاني','اليوم الثالث','اليوم الرابع','اليوم الخامس','اليوم السادس','اليوم السابع'];
+
+/* ==========================================================================
+   2) طبقة التخزين المحلي
+   ========================================================================== */
+const STORE_KEY = 'nutriApp_v1';
+function loadData(){
+  const raw = localStorage.getItem(STORE_KEY);
+  if(raw){ try{ return JSON.parse(raw); }catch(e){ /* fallthrough */ } }
+  return {
+    theme:'light',
+    accent:'emerald',
+    currentWeight: PROFILE.weightStart,
+    weightLog: [],
+    water: {},
+    activity: {},
+    shopping: {},
+    calendar: {}
+  };
+}
+function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }
+let DATA = loadData();
+function todayKey(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function monthKey(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
+
+/* ==========================================================================
+   3) أدوات مساعدة عامة
+   ========================================================================== */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+function addRipple(e){
+  const btn = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const r = document.createElement('span');
+  const size = Math.max(rect.width, rect.height);
+  r.className='ripple';
+  r.style.width = r.style.height = size+'px';
+  r.style.left = (e.clientX - rect.left - size/2)+'px';
+  r.style.top = (e.clientY - rect.top - size/2)+'px';
+  btn.appendChild(r);
+  setTimeout(()=> r.remove(), 650);
+}
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.btn, .food-item, .nav-item, .cal-day, .cup');
+  if(btn){ btn.style.position = btn.style.position || 'relative'; btn.style.overflow='hidden'; addRipple.call(null, Object.assign(e,{currentTarget:btn})); }
+}, true);
+
+/* ==========================================================================
+   4) التنقل بين الصفحات
+   ========================================================================== */
+function goToPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector('.nav-item[data-page="'+name+'"]').classList.add('active');
+  closeSidebar();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.getElementById('navList').addEventListener('click', function(e){
+  const item = e.target.closest('.nav-item');
+  if(item) goToPage(item.dataset.page);
+});
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
+function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+/* ==========================================================================
+   5) الثيم (فاتح/داكن) والألوان
+   ========================================================================== */
+const ACCENTS = {
+  emerald: {main:'#0FA774', dark:'#22C98C', soft:'#DFF5EB', softDark:'#123527', two:'#0B8A61', twoDark:'#1AAE78', lime:'#8FE3B0'},
+  teal:    {main:'#0E9AA6', dark:'#26C6D3', soft:'#DEF5F6', softDark:'#0F2E30', two:'#0B7E88', twoDark:'#1AA9B4', lime:'#8DE3E9'},
+  rose:    {main:'#C7457B', dark:'#E56A9C', soft:'#FBE6EF', softDark:'#33121F', two:'#A6386A', twoDark:'#D65C8D', lime:'#F3A9C4'},
+  amber:   {main:'#C98A2A', dark:'#E5A83F', soft:'#FAF0DD', softDark:'#302410', two:'#A66F1F', twoDark:'#D69433', lime:'#F2CB84'},
+};
+function applyAccent(name){
+  const a = ACCENTS[name] || ACCENTS.emerald;
+  const dark = document.body.getAttribute('data-theme') === 'dark';
+  const root = document.documentElement.style;
+  root.setProperty('--emerald', dark ? a.dark : a.main);
+  root.setProperty('--emerald-2', dark ? a.twoDark : a.two);
+  root.setProperty('--emerald-soft', dark ? a.softDark : a.soft);
+  root.setProperty('--lime', a.lime);
+  document.querySelectorAll('.color-dot').forEach(d=> d.classList.toggle('active', d.dataset.color===name));
+}
+function toggleTheme(){
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  DATA.theme = isDark ? 'light' : 'dark';
+  document.getElementById('themeBtnTop').textContent = isDark ? '🌙' : '☀️';
+  document.getElementById('darkSwitch').classList.toggle('on', !isDark);
+  applyAccent(DATA.accent);
+  saveData();
+}
+function initColorDots(){
+  const wrap = document.getElementById('colorDots');
+  wrap.innerHTML='';
+  Object.keys(ACCENTS).forEach(key=>{
+    const dot = document.createElement('button');
+    dot.className='color-dot'; dot.dataset.color=key;
+    dot.style.background = ACCENTS[key].main;
+    dot.title = key;
+    dot.onclick = ()=>{ DATA.accent=key; applyAccent(key); saveData(); showToast('تم تغيير اللون'); };
+    wrap.appendChild(dot);
+  });
+}
+
+/* ==========================================================================
+   6) بناء الصفحة الرئيسية
+   ========================================================================== */
+function renderHome(){
+  const hour = new Date().getHours();
+  const greet = hour<12 ? 'صباح الخير' : (hour<18 ? 'مساء الخير' : 'مساء النور');
+  document.getElementById('homeGreeting').textContent = greet + ' 👋';
+  document.getElementById('heroCurrentWeight').textContent = DATA.currentWeight.toFixed(1) + ' كجم';
+  document.getElementById('metricGoal').textContent = PROFILE.weightGoal;
+  document.getElementById('metricCalories').textContent = PROFILE.calories;
+  document.getElementById('metricAge').textContent = PROFILE.age;
+  document.getElementById('metricHeight').textContent = PROFILE.height;
+  document.getElementById('metricBMI').textContent = PROFILE.bmi;
+
+  const totalToLose = PROFILE.weightStart - PROFILE.weightGoal;
+  const lostSoFar = Math.max(0, PROFILE.weightStart - DATA.currentWeight);
+  const pct = totalToLose>0 ? Math.min(100, Math.round((lostSoFar/totalToLose)*100)) : 0;
+  const circumference = 2*Math.PI*52;
+  const offset = circumference - (pct/100)*circumference;
+  document.getElementById('progressRing').style.strokeDashoffset = offset;
+  document.getElementById('ringPercent').textContent = pct + '%';
+
+  const wKey = todayKey();
+  const waterCount = (DATA.water[wKey]||0);
+  document.getElementById('homeWater').innerHTML = waterCount + ' <small>/ 8 أكواب</small>';
+
+  const burned = computeBurnedCalories();
+  document.getElementById('homeBurned').innerHTML = burned + ' <small>سعرة</small>';
+
+  const remaining = Math.max(0, (DATA.currentWeight - PROFILE.weightGoal)).toFixed(1);
+  document.getElementById('homeRemaining').innerHTML = remaining + ' <small>كجم</small>';
+
+  const now = new Date();
+  const mk = monthKey(now.getFullYear(), now.getMonth());
+  const doneDays = DATA.calendar[mk] ? Object.values(DATA.calendar[mk]).filter(Boolean).length : 0;
+  document.getElementById('homeStreak').innerHTML = doneDays + ' <small>يوم</small>';
+}
+
+/* ==========================================================================
+   7) بناء بطاقات الوجبات
+   ========================================================================== */
+function macroChips(meal){
+  return '<div class="macro-row">'+
+    '<div class="macro-chip"><b>'+meal.cal+'</b><span>سعرة</span></div>'+
+    '<div class="macro-chip"><b>'+meal.p+'ج</b><span>بروتين</span></div>'+
+    '<div class="macro-chip"><b>'+meal.carb+'ج</b><span>كارب</span></div>'+
+    '<div class="macro-chip"><b>'+meal.f+'ج</b><span>دهون</span></div>'+
+  '</div>';
+}
+function buildMealGrid(containerId, mealArray){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = mealArray.map((meal, i)=>{
+    const foods = meal.items.map(it=>
+      '<button class="food-item" onclick="openAlternatives(\''+it.c+'\')"><span>'+it.n+'</span><span class="swap-ic">🔄</span></button>'
+    ).join('');
+    return '<div class="glass card-anim day-card">'+
+      '<div class="day-head"><span class="day-tag">'+DAY_LABELS[i]+'</span></div>'+
+      '<div class="food-list">'+foods+'</div>'+
+      macroChips(meal)+
+    '</div>';
+  }).join('');
+}
+
+/* ==========================================================================
+   8) البدائل (نافذة منبثقة + صفحة الفئات)
+   ========================================================================== */
+function openAlternatives(cat){
+  const data = ALTERNATIVES[cat];
+  if(!data) return;
+  document.getElementById('subModalTitle').textContent = ALT_ICONS[cat]+' '+data.title;
+  document.getElementById('subModalBody').innerHTML = data.items.map(it=>
+    '<div class="sub-row"><span>'+it+'</span><b>≈</b></div>'
+  ).join('');
+  openModal('subModal');
+}
+function renderAlternativesPage(){
+  const grid = document.getElementById('altGrid');
+  grid.innerHTML = Object.keys(ALTERNATIVES).map(key=>{
+    const d = ALTERNATIVES[key];
+    return '<div class="glass card-anim" style="padding:20px; cursor:pointer;" onclick="openAlternatives(\''+key+'\')">'+
+      '<div style="font-size:26px; margin-bottom:8px;">'+ALT_ICONS[key]+'</div>'+
+      '<b style="font-size:15px;">'+d.title+'</b>'+
+      '<p style="font-size:12px; color:var(--text-soft); margin-top:6px;">'+d.items.length+' بدائل متاحة</p>'+
+    '</div>';
+  }).join('');
+}
+
+/* ==========================================================================
+   9) نوافذ منبثقة عامة
+   ========================================================================== */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) closeModal(m.id); });
+});
+
+/* ==========================================================================
+   10) قائمة المشتريات
+   ========================================================================== */
+function renderShopping(){
+  const wrap = document.getElementById('shoppingList');
+  wrap.innerHTML = Object.keys(SHOPPING).map(section=>{
+    const rows = SHOPPING[section].map(item=>{
+      const key = section+'::'+item;
+      const checked = !!DATA.shopping[key];
+      return '<div class="shop-row '+(checked?'done':'')+'" data-key="'+key+'">'+
+        '<span class="chk '+(checked?'on':'')+'">'+(checked?'✓':'')+'</span>'+
+        '<span>'+item+'</span>'+
+      '</div>';
+    }).join('');
+    return '<div class="glass shop-section card-anim"><h4>'+section+'</h4>'+rows+'</div>';
+  }).join('');
+  wrap.querySelectorAll('.shop-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      const key = row.dataset.key;
+      DATA.shopping[key] = !DATA.shopping[key];
+      saveData();
+      renderShopping();
+    });
+  });
+}
+function resetShopping(){
+  DATA.shopping = {};
+  saveData();
+  renderShopping();
+  showToast('تم تصفية جميع العلامات');
+}
+
+/* ==========================================================================
+   11) الماء
+   ========================================================================== */
+function cupSVG(filled){
+  return '<svg viewBox="0 0 56 66"><path d="M10 6 H46 L40 58 Q39 62 35 62 H21 Q17 62 16 58 Z" fill="none" stroke="var(--emerald)" stroke-width="3"/>'+
+  '<clipPath id="clip"><path d="M10 6 H46 L40 58 Q39 62 35 62 H21 Q17 62 16 58 Z"/></clipPath>'+
+  '<rect class="fill" x="8" y="10" width="40" height="54" fill="var(--emerald)" opacity="'+(filled?'0.85':'0')+'" clip-path="url(#clip)" style="transform:'+(filled?'scaleY(1)':'scaleY(0)')+'"/></svg>';
+}
+function renderWater(){
+  const wrap = document.getElementById('cupsWrap');
+  const key = todayKey();
+  const count = DATA.water[key] || 0;
+  wrap.innerHTML = '';
+  for(let i=1;i<=8;i++){
+    const btn = document.createElement('button');
+    btn.className='cup';
+    btn.innerHTML = cupSVG(i<=count);
+    btn.onclick = ()=>{
+      DATA.water[key] = (DATA.water[key]===i) ? i-1 : i;
+      saveData(); renderWater(); renderHome();
+    };
+    wrap.appendChild(btn);
+  }
+  document.getElementById('waterVal').textContent = count;
+  document.getElementById('waterBar').style.width = Math.min(100,(count/8)*100)+'%';
+}
+function resetWater(){
+  DATA.water[todayKey()] = 0;
+  saveData(); renderWater(); renderHome();
+}
+
+/* ==========================================================================
+   12) النشاط
+   ========================================================================== */
+function getActivity(){
+  const key = todayKey();
+  return DATA.activity[key] || {steps:0, treadmill:0, elliptical:0};
+}
+function computeBurnedCalories(){
+  const a = getActivity();
+  return Math.round(a.steps*0.04 + a.treadmill*8 + a.elliptical*10);
+}
+function setActivity(field, value){
+  const key = todayKey();
+  const a = getActivity();
+  a[field] = Math.max(0, parseInt(value)||0);
+  DATA.activity[key] = a;
+  saveData(); renderActivity(); renderHome();
+}
+function changeActivity(field, delta){
+  const a = getActivity();
+  setActivity(field, (a[field]||0) + delta);
+}
+function renderActivity(){
+  const a = getActivity();
+  document.getElementById('stepsInput').value = a.steps;
+  document.getElementById('treadmillInput').value = a.treadmill;
+  document.getElementById('ellipticalInput').value = a.elliptical;
+  document.getElementById('burnedTotal').textContent = computeBurnedCalories()+' سعرة';
+}
+
+/* ==========================================================================
+   13) الوزن والرسم البياني
+   ========================================================================== */
+function addWeightEntry(){
+  const input = document.getElementById('newWeightInput');
+  const val = parseFloat(input.value);
+  if(!val || val<=0){ showToast('الرجاء إدخال وزن صحيح'); return; }
+  DATA.weightLog.push({date: todayKey(), weight: val});
+  DATA.currentWeight = val;
+  input.value='';
+  saveData();
+  renderWeightPage();
+  renderHome();
+  showToast('تم حفظ الوزن بنجاح');
+}
+function renderWeightPage(){
+  const log = DATA.weightLog.slice(-12);
+  const svg = document.getElementById('weightChart');
+  const W=600, H=220, pad=30;
+  if(log.length<2){
+    svg.innerHTML = '<text x="300" y="110" text-anchor="middle" fill="var(--text-soft)" font-size="13">أضيفي وزنكِ الأسبوعي ليظهر الرسم البياني هنا</text>';
+  } else {
+    const weights = log.map(l=>l.weight);
+    const min = Math.min(...weights, PROFILE.weightGoal) - 1;
+    const max = Math.max(...weights, PROFILE.weightStart) + 1;
+    const stepX = (W-2*pad)/(log.length-1);
+    const pts = log.map((l,i)=>{
+      const x = pad + i*stepX;
+      const y = H-pad - ((l.weight-min)/(max-min))*(H-2*pad);
+      return [x,y];
+    });
+    const path = pts.map((p,i)=> (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const area = path + ' L'+pts[pts.length-1][0].toFixed(1)+','+(H-pad)+' L'+pts[0][0].toFixed(1)+','+(H-pad)+' Z';
+    const dots = pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="var(--emerald)" stroke="var(--surface-solid)" stroke-width="2"/>').join('');
+    svg.innerHTML =
+      '<path d="'+area+'" fill="var(--emerald)" opacity="0.12"></path>'+
+      '<path d="'+path+'" fill="none" stroke="var(--emerald)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>'+
+      dots;
+  }
+  const lost = Math.max(0, PROFILE.weightStart - DATA.currentWeight);
+  const remaining = Math.max(0, DATA.currentWeight - PROFILE.weightGoal);
+  let avgWeek = 0;
+  if(log.length>=2){
+    const first = log[0], last = log[log.length-1];
+    const days = Math.max(1, (new Date(last.date)-new Date(first.date))/(1000*60*60*24));
+    const weeks = Math.max(1, days/7);
+    avgWeek = (first.weight-last.weight)/weeks;
+  }
+  document.getElementById('wLost').innerHTML = lost.toFixed(1)+' <small>كجم</small>';
+  document.getElementById('wRemaining').innerHTML = remaining.toFixed(1)+' <small>كجم</small>';
+  document.getElementById('wAvg').innerHTML = avgWeek.toFixed(2)+' <small>كجم/أسبوع</small>';
+}
+
+/* ==========================================================================
+   14) التقويم
+   ========================================================================== */
+let calState = { year: new Date().getFullYear(), month: new Date().getMonth() };
+function shiftMonth(dir){
+  calState.month += dir;
+  if(calState.month>11){ calState.month=0; calState.year++; }
+  if(calState.month<0){ calState.month=11; calState.year--; }
+  renderCalendar();
+}
+function renderCalendar(){
+  const {year, month} = calState;
+  const mk = monthKey(year, month);
+  const first = new Date(year, month, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('calTitle').textContent = monthNames[month]+' '+year;
+
+  const grid = document.getElementById('calGrid');
+  let html = DOW.map(d=>'<div class="cal-dow">'+d+'</div>').join('');
+  for(let i=0;i<startDow;i++) html += '<div class="cal-day empty"></div>';
+  const monthData = DATA.calendar[mk] || {};
+  for(let d=1; d<=daysInMonth; d++){
+    const done = !!monthData[d];
+    html += '<button class="cal-day '+(done?'done':'')+'" data-day="'+d+'">'+(done?'✔':d)+'</button>';
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.cal-day[data-day]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const day = btn.dataset.day;
+      if(!DATA.calendar[mk]) DATA.calendar[mk] = {};
+      DATA.calendar[mk][day] = !DATA.calendar[mk][day];
+      saveData();
+      renderCalendar();
+      renderHome();
+    });
+  });
+}
+
+/* ==========================================================================
+   15) الإعدادات: تصدير / استيراد / إعادة ضبط
+   ========================================================================== */
+function exportData(){
+  const blob = new Blob([JSON.stringify(DATA, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'my-nutrition-data.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast('تم تصدير البيانات بنجاح');
+}
+function importData(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      const parsed = JSON.parse(reader.result);
+      DATA = Object.assign(loadData(), parsed);
+      saveData();
+      initAll();
+      showToast('تم استيراد البيانات بنجاح');
+    }catch(e){
+      showToast('تعذّر قراءة الملف، تأكدي من صحته');
+    }
+  };
+  reader.readAsText(file);
+  evt.target.value = '';
+}
+function confirmReset(){ openModal('resetModal'); }
+function doReset(){
+  localStorage.removeItem(STORE_KEY);
+  DATA = loadData();
+  closeModal('resetModal');
+  initAll();
+  showToast('تمت إعادة ضبط البيانات');
+}
+
+/* ==========================================================================
+   16) التهيئة العامة
+   ========================================================================== */
+function initAll(){
+  document.body.setAttribute('data-theme', DATA.theme === 'dark' ? 'dark' : 'light');
+  document.getElementById('themeBtnTop').textContent = DATA.theme==='dark' ? '☀️' : '🌙';
+  document.getElementById('darkSwitch').classList.toggle('on', DATA.theme==='dark');
+  initColorDots();
+  applyAccent(DATA.accent || 'emerald');
+
+  buildMealGrid('breakfastGrid', BREAKFAST);
+  buildMealGrid('snacksGrid', SNACKS);
+  buildMealGrid('lunchGrid', LUNCH);
+  buildMealGrid('dinnerGrid', DINNER);
+  renderAlternativesPage();
+  renderShopping();
+  renderWater();
+  renderActivity();
+  renderWeightPage();
+  renderCalendar();
+  renderHome();
+}
+initAll();
+</script>
+</body>
+</html>
